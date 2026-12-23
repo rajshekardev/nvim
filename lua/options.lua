@@ -16,3 +16,6 @@ vim.opt.smartcase = true
 
 -- File search
 vim.opt.path = ".,,**"
+
+-- hot reload file changes
+vim.opt.autoread = true

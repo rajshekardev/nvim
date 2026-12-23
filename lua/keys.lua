@@ -15,3 +15,7 @@ for i = 1, 9 do
     desc = "Switch to buffer " .. i,
   })
 end
+
+-- sessions
+vim.keymap.set("n", "<leader>ss", ":detach!<cr>", { desc = "previous buffers", }) -- previous buffers
+vim.keymap.set("n", "<leader>sc", ":connect<cr>", { desc = "previous buffers", }) -- previous buffers
