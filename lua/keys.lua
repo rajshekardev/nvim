@@ -1,4 +1,6 @@
 vim.keymap.set("n", "<leader>xa", ":xa<cr>", { desc = "Find files", }) -- exit
+vim.keymap.set("n", "<leader>term", ":terminal<cr>", { desc = "open terminal", })
+vim.keymap.set("t", "<C-q>", [[exit<CR>]], { desc = "Exit terminal" })
 
 vim.keymap.set("n", "<leader>ff", ":find ", { desc = "Find files", }) -- Find files
 vim.keymap.set("n", "<leader>fb", ":buffer ", { desc = "Find buffers", }) -- Find buffers
