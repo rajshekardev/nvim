@@ -1,4 +1,4 @@
-require("lsp")
-require("options")
-require("keys")
+-- global keys
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
 
