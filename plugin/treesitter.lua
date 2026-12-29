@@ -39,6 +39,7 @@ local languages = {
   "diff",
   "query",
   "printf",
+  "blood",
 }
 
 ts.install(languages, { max_jobs = 4 })
