@@ -40,7 +40,7 @@ local languages = {
   "printf",
 }
 
-ts.install(languages)
+ts.install(languages, { max_jobs = 4 })
 
 vim.api.nvim_create_autocmd("FileType", {
     callback = function(args)
