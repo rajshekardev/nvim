@@ -16,6 +16,7 @@ local languages = {
   "vim",
   "vimdoc",
   "bash",
+  "blood",
   "python",
   "javascript",
   "typescript",
