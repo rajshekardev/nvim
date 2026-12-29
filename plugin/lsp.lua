@@ -1,5 +1,6 @@
 vim.lsp.enable({
   "lua_ls",
   "ols",
-  "rust_analyzer"
+  "rust_analyzer",
+  "blood"
 })
