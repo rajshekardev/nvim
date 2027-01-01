@@ -6,8 +6,30 @@ vim.pack.add({
 
 local ts = require("nvim-treesitter")
 
+-- Blood is not in nvim-treesitter's built-in parser list yet. Register its
+-- parser source on TSUpdate, which nvim-treesitter fires before installing.
+-- Queries live in <config>/queries/blood and are loaded via runtimepath, so
+-- they travel with this config and need no symlinks or OS-specific paths.
+vim.filetype.add({
+  extension = {
+    blood = "blood",
+  },
+})
+
+vim.api.nvim_create_autocmd("User", {
+  pattern = "TSUpdate",
+  callback = function()
+    require("nvim-treesitter.parsers").blood = {
+      install_info = {
+        url = "https://github.com/anomalyco/tree-sitter-blood",
+        branch = "main",
+      },
+    }
+  end,
+})
+
 ts.setup({
-  install_dir = vim.fn.stdpath("data") .. "/site",
+  install_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "site"),
 })
 
 local languages = {
@@ -44,7 +66,7 @@ local languages = {
 ts.install(languages, { max_jobs = 4 })
 
 vim.api.nvim_create_autocmd("FileType", {
-    callback = function(args)
+  callback = function(args)
     local ok = pcall(vim.treesitter.start, args.buf)
     if not ok then return end
 

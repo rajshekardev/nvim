@@ -1,56 +1,71 @@
--- Hidden files toggle
-local show_hidden = {}
+-- Directory explorer: vim-style keymaps, listing shaping and statusline.
+local buffer = require("explorer.buffer")
+local clipboard = require("explorer.clipboard")
+local create = require("explorer.create")
+local delete = require("explorer.delete")
+local listing = require("explorer.listing")
+local rename = require("explorer.rename")
+local statusline = require("explorer.statusline")
 
 vim.api.nvim_create_autocmd("User", {
-    pattern = "DirReadPost",
-    callback = function(ev)
-        local buf = ev.buf
-        if not vim.api.nvim_buf_is_valid(buf) then return end
-
-        local dir = vim.api.nvim_buf_get_name(buf)
-        local hidden = show_hidden[buf] == true
-
-        if not hidden then
-            local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-            local filtered = {}
-
-            for _, line in ipairs(lines) do
-                if line:sub(1, 1) ~= "." then
-                    table.insert(filtered, line)
-                end
-            end
-
-            vim.api.nvim_buf_set_lines(buf, 0, -1, false, filtered)
-        end
-    end,
+  pattern = "DirReadPost",
+  callback = listing.render,
 })
+
+-- Single source of truth for both buffer keymaps and the statusline hints.
+local spec = {
+  { "yy", "copy", clipboard.yank },
+  { "p", "paste", clipboard.paste },
+  { "dd", "delete", delete.delete },
+  { "i", "rename", rename.rename },
+  { "a", "new file", function(buf) create.create(buf, "file") end },
+  { "A", "new folder", function(buf) create.create(buf, "directory") end },
+  { "r", "reload", buffer.refresh },
+  { "gh", "hidden", listing.toggle_hidden },
+  { "<CR>", "open", "<Plug>(nvim-dir-open)" },
+  { "o", "side split", function(buf)
+    local item = buffer.entry(buf)
+    if item then vim.cmd.vsplit(vim.fn.fnameescape(item.path)) end
+  end },
+  { "-", "up", "<Plug>(nvim-dir-up)" },
+}
+
+statusline.setup(spec)
 
 vim.api.nvim_create_autocmd("FileType", {
-    pattern = "directory",
-    callback = function(ev)
-        vim.keymap.set("n", "gh", function()
-            show_hidden[ev.buf] = not show_hidden[ev.buf]
-            vim.cmd("edit!")
-        end, {
-            buffer = ev.buf,
-            silent = true,
-            desc = "Toggle hidden files",
-        })
-    end,
+  pattern = "directory",
+  callback = function(ev)
+    local buf = ev.buf
+    local opts = { buffer = buf, silent = true, noremap = true }
+
+    -- Reserve Vim's y/d operators so yy and dd trigger immediately.
+    vim.keymap.set("n", "y", "<Nop>", opts)
+    vim.keymap.set("n", "d", "<Nop>", opts)
+
+    for _, item in ipairs(spec) do
+      local lhs, desc, action = item[1], item[2], item[3]
+      local rhs = type(action) == "function" and function() action(buf) end or action
+      vim.keymap.set("n", lhs, rhs, vim.tbl_extend("force", opts, { desc = desc }))
+    end
+
+    statusline.attach()
+  end,
 })
 
+vim.api.nvim_create_autocmd("BufEnter", { callback = statusline.attach })
+vim.api.nvim_create_autocmd("BufLeave", { callback = statusline.detach })
+
 -- Directory navigation
-vim.keymap.set("n", "<leader>E", "<cmd>edit .<cr>", {
-    desc = "Browse working directory",
+vim.keymap.set("n", "<leader>E", function()
+  vim.cmd.edit(vim.fn.fnameescape(vim.fn.getcwd(-1, -1)))
+end, {
+  desc = "Browse working directory",
 })
 
 vim.keymap.set("n", "<leader>e", function()
-    local file = vim.api.nvim_buf_get_name(0)
-    local dir = vim.fn.isdirectory(file) == 1
-        and file
-        or vim.fs.dirname(file)
-
-    vim.cmd.edit(vim.fn.fnameescape(dir))
+  local file = vim.api.nvim_buf_get_name(0)
+  local dir = vim.fn.isdirectory(file) == 1 and file or vim.fs.dirname(file)
+  vim.cmd.edit(vim.fn.fnameescape(dir))
 end, {
-    desc = "Browse file directory",
+  desc = "Browse file directory",
 })

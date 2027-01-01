@@ -103,7 +103,6 @@ end, { desc = "Show diagnostic details" })
 -- Code actions
 -- --------------------------------------------------
 
-vim.keymap.set({ "n", "v" }, "<leader>ca", function() vim.lsp.buf.code_action() end, { desc = "Code actions" })
 
 -- --------------------------------------------------
 -- Quickfix navigation
